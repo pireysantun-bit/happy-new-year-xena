@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>buat kamu, di malam tahun baru</title>
+<meta name="claude:search" content="A personal New Year greeting page with a long animated opening: tear-off calendar, midnight countdown, fireworks, then an envelope that opens into a handwritten-style letter.">
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Kalam:wght@300;400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--langit:#14213d;--kertas:#fbfaf5;--tinta:#25314f;--merah:#d6456a;--kuning:#ffb3c8;--teks:#f3f1ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--langit);color:var(--teks);font-family:Kalam,cursive;min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.scene{position:relative;display:none;min-height:92vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:22px}
+.scene.on{display:flex;animation:muncul 1.2s ease}
+@keyframes muncul{from{opacity:0;filter:blur(8px)}}
+h1,.baris{font-family:'Gochi Hand',cursive;font-weight:400;font-size:clamp(2rem,8vw,3.2rem);line-height:1.25;max-width:15ch}
+button{font:700 1.15rem Kalam,cursive;background:var(--kuning);color:var(--tinta);border:0;border-radius:40px;padding:10px 30px;cursor:pointer;box-shadow:0 5px 0 #b8657f}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #b8657f}
+button:focus-visible{outline:3px solid var(--teks);outline-offset:4px}
+#lewati{position:fixed;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:none;box-shadow:none;color:var(--teks);opacity:.55;font-size:.9rem;display:none;z-index:5}
+.kalender{width:210px;background:var(--kertas);color:var(--tinta);border-radius:10px;border-top:38px solid var(--merah);padding:18px 0 22px;font-family:'Young Serif',serif;transform-origin:top}
+.kalender b{display:block;font-size:5.5rem;font-weight:400;line-height:1.1}
+.kalender.sobek{animation:sobek .9s ease}
+@keyframes sobek{0%{transform:perspective(600px) rotateX(-85deg);opacity:0}100%{transform:none;opacity:1}}
+#tahun{font-family:'Young Serif',serif;font-size:clamp(6rem,30vw,13rem);line-height:1;color:var(--kuning);animation:pop 1.6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.amplop{position:relative;width:min(300px,80vw);aspect-ratio:3/2;background:#e9728f;border-radius:8px;cursor:pointer;padding:0;box-shadow:0 14px 30px #0006;animation:goyang 2.6s ease-in-out infinite}
+.amplop::before{content:"";position:absolute;inset:0 0 auto;height:62%;background:var(--merah);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
+.amplop::after{content:"♥";position:absolute;left:50%;top:55%;translate:-50% -50%;color:var(--kertas);font-size:2.4rem}
+.amplop.buka{animation:none}
+.amplop.buka::before{transform:rotateX(180deg)}
+@keyframes goyang{50%{rotate:2deg;translate:0 -8px}}
+#isi{animation:muncul 1s}
+#surat{min-height:0;padding:40px 16px 70px}
+.kertas{width:min(560px,100%);background:var(--kertas) repeating-linear-gradient(transparent 0 33px,#c9d4ee 33px 34px);color:var(--tinta);text-align:left;padding:34px 26px;border-radius:4px;box-shadow:0 20px 50px #0007;font-size:1.13rem;line-height:34px}
+.kertas p{white-space:pre-line;margin-bottom:34px;opacity:0;transition:opacity 1.8s}
+.kertas p.lihat{opacity:1}
+.tanya{font-family:'Gochi Hand',cursive;font-size:clamp(2rem,8vw,2.8rem);line-height:1.3;max-width:16ch;margin-top:40px}
+.pilihan{display:flex;flex-direction:column;align-items:center;gap:18px}
+.kabur{position:relative;z-index:3;transition:translate .25s}
+#balasan{font-size:1.6rem;min-height:4em}
+#musik{position:fixed;left:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));font-size:.85rem;padding:4px 14px;opacity:.8;z-index:5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="langitCanvas"></canvas>
+
+<section class="scene on" id="awal">
+  <h1>eh, sini deh. ada yang mau aku kasih</h1>
+  <button id="mulai">mau liat</button>
+</section>
+<section class="scene" id="cerita"><p class="baris" id="kalimat"></p></section>
+<section class="scene" id="hitung">
+  <p class="baris" id="ket"></p>
+  <div class="kalender" id="kal"><span id="bulan"></span><b id="angka"></b><span id="thn">2026</span></div>
+</section>
+<section class="scene" id="pesta">
+  <div id="tahun">2027</div>
+  <p class="baris">selamat tahun baru!</p>
+  <button id="lanjut">inget-inget dulu yuk</button>
+</section>
+<section class="scene" id="kenangan">
+  <p class="baris" id="isi"></p>
+  <button id="terus"></button>
+</section>
+<section class="scene" id="pos">
+  <p class="baris">buka pelan-pelan yaa</p>
+  <button class="amplop" id="amplop" aria-label="buka surat"></button>
+</section>
+<section class="scene" id="surat">
+<div class="kertas">
+<p>happy new year yaa, xena cantik
+aku bener" ngerasa lucky banget bisa ketemu dan kenal sama kamu. i dont even know how to explain how happy i am to have you in my life. thank you for staying with me, ya. ternyata kita udah 7 bulan bareng, tau. time flies so fast ya?</p>
+<p>semoga di tahun yang baru ini, banyak wishlist kita yang belum sempat tercapai di 2026 bisa finally come true di 2027. and hopefully, we'll make more wishes and plan more things biar selalu ada hal" kecil yang bikin kita excited buat jalanin hari" berikutnya</p>
+<p>i hope this year brings you so many good things. semoga kamu selalu dipertemukan sama orang baik, dijauhkan dari segala hal yang negatif, dan harus banyak bahagianya yaa. i hope you get everything you've been wishing for, you deserve all the good things in this world.</p>
+<p>and i hope we get to make more memories together this year. more stories to tell, more places to go, more things to try, and more reasons to be happy. 
+i'm really glad i met you, and im even happier that i get to have you around. i love youu :p</p>
+</div>
+<button id="satu">eh, masih ada satu lagi</button>
+</section>
+<section class="scene" id="jawab">
+  <h1 class="tanya">when are we making us officially?</h1>
+  <div class="pilihan">
+    <button class="kabur" data-n="0">kapan kapan</button>
+    <button class="kabur" data-n="1">besok kalau ga hujan</button>
+    <button id="iya">yukkk</button>
+  </div>
+  <p class="baris" id="balasan" aria-live="polite"></p>
+  <button id="ulang" hidden>puter lagi dari awal</button>
+</section>
+<button id="musik" hidden>musik: nyala</button>
+<button id="lewati">lewati</button>
+
+<script>
+// ===== TEMPAT LAGU =====
+// upload file lagunya ke folder yang sama dengan index.html, namanya harus sama persis (huruf kecil semua)
+const FILE_LAGU='lagu.mp3';
+// =======================
+const $=id=>document.getElementById(id);
+let timer=[],pesta=false;
+const nanti=(f,ms)=>timer.push(setTimeout(f,ms));
+function ke(id){document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+
+function mulai(){
+  ke('cerita');$('lewati').style.display='block';
+  const kata=['sebelum tahun ini habis,','aku mau ajak kamu mundur sebentar','ke 7 bulan yang udah kita lewatin bareng'];
+  kata.forEach((k,i)=>nanti(()=>{const e=$('kalimat');e.textContent=k;e.animate([{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:3200,fill:'both'})},i*3200));
+  nanti(kalender,9700);
+}
+function lembar(b,a){
+  $('bulan').textContent=b;$('angka').textContent=a;
+  const k=$('kal');k.classList.remove('sobek');void k.offsetWidth;k.classList.add('sobek');
+}
+function kalender(){
+  ke('hitung');$('ket').textContent='cepet banget, ya';
+  const bln=['juni','juli','agustus','september','oktober','november','desember'];
+  bln.forEach((b,i)=>nanti(()=>lembar(b,i+1),i*1100));
+  nanti(()=>$('ket').textContent='sekarang, hitung bareng aku',8200);
+  for(let n=10;n>0;n--)nanti(()=>lembar('detik lagi',n),8200+(10-n)*1100);
+  nanti(rayakan,19300);
+}
+function rayakan(){
+  timer.forEach(clearTimeout);timer=[];
+  $('lewati').style.display='none';ke('pesta');pesta=true;
+}
+$('mulai').onclick=mulai;
+$('lewati').onclick=rayakan;
+const momen=[
+  ['awalnya cuma dari tiktok, wkwk. baru liat aja aku udah tertarik, makanya aku ngajak moots.','terus?'],
+  ['eh, sekarang malah pengen ketemu kamu terus, kangen terus. pokoknya apa" tuh maunya sama kamu.','lanjut'],
+  ['aku suka banget kalo kamu nyender di bahu aku, terus gandeng tangan aku.','ada lagi?'],
+  ['inget pas kita nonton Parade Hujan? di situ aku ngerasa deketttt banget sama kamu. suasananya juga mendukung.','inget'],
+  ['sekarang tiap ada berrychoco, warna pink, buket bunga, atau lagunya clairo, aku keingetnya kamu.','masa sih'],
+  ['di 2027, aku pengen ngunjungin banyak tempat baru sama kamu. kalo bisa, kita explore semua semarang.','ada surat buat kamu']
+];
+let ke_n=0;
+function momenKe(n){
+  ke_n=n;const e=$('isi');e.textContent=momen[n][0];$('terus').textContent=momen[n][1];
+  e.style.animation='none';void e.offsetWidth;e.style.animation='';
+}
+$('lanjut').onclick=()=>{pesta=false;ke('kenangan');momenKe(0)};
+$('terus').onclick=()=>{if(ke_n<momen.length-1)momenKe(ke_n+1);else{pesta=true;ke('pos')}};
+$('amplop').onclick=()=>{
+  $('amplop').classList.add('buka');
+  nanti(()=>{ke('surat');document.querySelectorAll('.kertas p').forEach((p,i)=>nanti(()=>p.classList.add('lihat'),600+i*1800))},1100);
+};
+const ejek=[
+  ['kapan kapan tuh tanggal berapa??','eits, ga kenaa','di kalender aku gaada bulan "kapan kapan"','masih dicoba juga? wkwk'],
+  ['tenang, aku udah nyewa pawang hujan','besok cerah kok, udah aku cek','yahh, tombolnya takut kehujanan','alasan kamu ditolak sistem']
+];
+const hitungan=[0,0];
+document.querySelectorAll('.kabur').forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n;$('balasan').textContent=ejek[n][hitungan[n]++%4];
+  const r=b.getBoundingClientRect(),[dx,dy]=(b.dataset.geser||'0,0').split(',').map(Number);
+  const tx=10+Math.random()*Math.max(innerWidth-r.width-20,0),ty=60+Math.random()*Math.max(innerHeight-r.height-130,0);
+  const g=[dx+tx-r.left,dy+ty-r.top];b.dataset.geser=g;b.style.translate=g[0]+'px '+g[1]+'px';
+});
+$('satu').onclick=()=>{pesta=false;ke('jawab')};
+$('iya').onclick=()=>{
+  pesta=true;
+  document.querySelectorAll('.kabur').forEach(b=>b.hidden=true);
+  $('balasan').textContent='yeayy halo SAYANG :>';
+  $('ulang').hidden=false;
+  for(let i=0;i<5;i++)ledak(W*Math.random(),H*Math.random()*.5);
+};
+
+// musik: diambil dari FILE_LAGU (lihat paling atas script). kalau gaada, yang bunyi melodi kotak musik
+let lagu,ac,putar=false,not_ke=0;
+const melodi=[523,659,784,659,880,784,659,587,523,659,784,1047,988,784,659,0];
+function kotakMusik(){
+  setInterval(()=>{
+    const f=melodi[not_ke++%melodi.length];
+    if(!putar||!f)return;
+    const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime;
+    o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+1.4);
+    o.connect(g).connect(ac.destination);o.start(s);o.stop(s+1.5);
+  },480);
+}
+function mulaiMusik(){
+  $('musik').hidden=false;
+  if(ac){return}
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  putar=true;
+  lagu=new Audio(FILE_LAGU);lagu.loop=true;
+  lagu.play().catch(()=>{lagu=null;kotakMusik()});
+}
+$('mulai').addEventListener('click',mulaiMusik);
+$('musik').onclick=()=>{
+  putar=!putar;$('musik').textContent='musik: '+(putar?'nyala':'mati');
+  if(lagu)putar?lagu.play():lagu.pause();
+};
+
+$('ulang').onclick=()=>{
+  $('ulang').hidden=true;$('balasan').textContent='';hitungan.fill(0);
+  document.querySelectorAll('.kabur').forEach(b=>{b.hidden=false;b.style.translate='';delete b.dataset.geser});
+  timer.forEach(clearTimeout);timer=[];pesta=false;
+  $('amplop').classList.remove('buka');
+  document.querySelectorAll('.kertas p').forEach(p=>p.classList.remove('lihat'));
+  ke('awal');
+};
+
+const c=$('langitCanvas'),x=c.getContext('2d');
+let W,H,api=[],t=0;
+function ukur(){W=c.width=innerWidth;H=c.height=innerHeight}
+ukur();addEventListener('resize',ukur);
+const bintang=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*6]);
+function ledak(px,py){
+  const warna=['#ffca58','#ff7a9c','#8fd8ff','#c9ffb0'][Math.random()*4|0];
+  for(let i=0;i<60;i++){const s=Math.random()*3.6+.6,a=i/60*6.283;api.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,u:1,warna})}
+}
+function gambar(){
+  x.clearRect(0,0,W,H);t++;
+  x.fillStyle='#fff';
+  bintang.forEach(([a,b,f])=>{x.globalAlpha=.3+.3*Math.sin(t/40+f);x.fillRect(a*W,b*H,2,2)});
+  const surat=$('surat').classList.contains('on');
+  if(pesta&&t%(surat?110:28)===0)ledak(W*(.1+Math.random()*.8),H*(.1+Math.random()*.45));
+  api=api.filter(p=>p.u>0);
+  api.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.u-=.012;x.globalAlpha=Math.max(p.u,0);x.fillStyle=p.warna;x.beginPath();x.arc(p.x,p.y,2.2,0,7);x.fill()});
+  x.globalAlpha=1;requestAnimationFrame(gambar);
+}
+gambar();
+</script>
+</body>
+</html>
